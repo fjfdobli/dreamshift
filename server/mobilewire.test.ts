@@ -62,15 +62,10 @@ const OLDER_BUDGET: Record<string, { bytes: number; gzip: number }> = { 'open ch
 // Values the older shape still sends twice, in an event's own field and inside its `item`: `kind.field`, or
 // `kind.field→itemField` when the item names it otherwise. Only for builds from before `item=1` (`olderBuilds` in
 // web/chatwire.cases.json), which read the event's fields and only decode the item; the apps of today ask `item=1`
-// and their requests (`requests`) must get none at all (server/phoneitems.ts sends every field once). A same-named
-// `text` or `summary` never goes out twice, not even for older builds (a Bot's wake-up prompt is 6 KB in every row of
-// its chat, #8400): the test refuses them in this list.
-// Values the item-only shape (`item=1`, the apps of today) still sends twice: small ones the apps' ItemFields
-// (iOS ItemFields.swift, Android ItemFields.kt) do not fill from the item yet, so server/phoneitems.ts must keep the
-// event's copy. This list must become empty: fill a field from the item in both apps first, then add it to
-// phoneitems.ts SAME and take it off here. Never add to it (a new duplicate is dropped in phoneitems.ts instead).
-const ITEM_SHAPE_DUPLICATES: readonly string[] = ['assistant.phase', 'compact.after', 'compact.before', 'compact.trigger', 'status.icon', 'status.tone'];
-
+// and their requests (`requests`) get none at all: server/phoneitems.ts sends every field once (a new duplicate is
+// dropped there, in `SAME`, and both apps' ItemFields fill it from the item). A same-named `text` or `summary` never
+// goes out twice, not even for older builds (a Bot's wake-up prompt is 6 KB in every row of its chat, #8400): the
+// test refuses them in this list.
 const OLDER_APP_DUPLICATES: readonly string[] = [
   'ask.question→title',
   'assistant.phase',
@@ -256,9 +251,9 @@ test('every request the phone apps send stays in its byte budget, holds a page a
   }
   for (const g of got.filter((x) => x.listRows)) assert.ok(g.listRows!.length > 80, `${g.name}: every chat`);
 
-  // Sent twice: for the apps of today only what ITEM_SHAPE_DUPLICATES still lists, for older builds exactly
-  // OLDER_APP_DUPLICATES; never a same-named text or summary.
-  assert.deepEqual([...new Set(now.got.flatMap((g) => g.twice))].sort(), [...ITEM_SHAPE_DUPLICATES].sort(), `values sent twice to the apps of today (item=1): drop the event's copy in server/phoneitems.ts (${now.got.filter((g) => g.twice.some((d) => !ITEM_SHAPE_DUPLICATES.includes(d))).map((g) => g.name).join(', ')})`);
-  assert.deepEqual([...ITEM_SHAPE_DUPLICATES, ...OLDER_APP_DUPLICATES].filter((d) => /\.(text|summary)$/.test(d)), [], 'text and summary never go out twice');
+  // Sent twice: nothing to the apps of today, exactly OLDER_APP_DUPLICATES to older builds; never a same-named text
+  // or summary.
+  assert.deepEqual([...new Set(now.got.flatMap((g) => g.twice))].sort(), [], `values sent twice to the apps of today (item=1): drop the event's copy in server/phoneitems.ts SAME and fill it from the item in both apps' ItemFields (${now.got.filter((g) => g.twice.length).map((g) => g.name).join(', ')})`);
+  assert.deepEqual(OLDER_APP_DUPLICATES.filter((d) => /\.(text|summary)$/.test(d)), [], 'text and summary never go out twice');
   assert.deepEqual([...new Set(old.got.flatMap((g) => g.twice))].sort(), [...OLDER_APP_DUPLICATES].sort(), 'values sent twice to older builds (an event field and its item): drop the copy, or list it in OLDER_APP_DUPLICATES with the reason');
 });

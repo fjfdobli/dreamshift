@@ -52,6 +52,9 @@ const corpus: [string, Record<string, unknown>][] = [
   ['a closed question card', { kind: 'ask', question: 'Still needed?', options: [], links: [], commands: [], closed: 'No longer applies' }],
   ['a done card', { kind: 'done', summary: 'The login works again.', links: [], nextSteps: [{ label: 'Ship it', kind: 'here' }] }],
   ['a decision stack', { kind: 'stack', title: 'PR round', cards: [{ id: 'c1', question: 'Merge PR 1?', options: [{ label: 'Merge' }], rev: 1, state: 'open' }] }],
+  ['an agent message before a step', { kind: 'assistant', text: 'Let me run the tests.', phase: 'commentary' }],
+  ['a status line that retries', { kind: 'status', text: 'Retrying in 5 s', labelKey: 'Retrying in {n} s', labelVars: { n: '5' }, icon: 'retry', tone: 'retry' }],
+  ['a compaction the person asked for', { kind: 'compact', before: 1200, trigger: 'manual', labelKey: 'Compacted', icon: 'compact', sizeKey: '{n} tokens', sizeVars: { n: '1.2k' } }],
 ];
 
 const events = (): ChatEvent[] => corpus.map(([, e], i) => ({ id: `e${i + 1}`, at: 1_700_000_000_000 + i * 1000, ...e }) as unknown as ChatEvent);

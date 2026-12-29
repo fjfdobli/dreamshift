@@ -28,15 +28,18 @@ const UNREAD = ['sessionId', 'parentUuid', 'freshSession', 'origin'] as const;
  *  a compaction's label that the server worked out for an old stored row (the row then shows the item's label). */
 export const SAME: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
   user: [['text', 'text']],
-  assistant: [['text', 'text']],
-  status: [['text', 'text']],
+  assistant: [['text', 'text'], ['phase', 'phase']],
+  status: [['text', 'text'], ['icon', 'icon'], ['tone', 'tone']],
   error: [['text', 'text']],
   orchestrator: [['text', 'text'], ['reason', 'detail']],
   activity: [
     ['text', 'text'], ['labelKey', 'labelKey'], ['labelVars', 'vars'], ['labelSubs', 'subs'], ['icon', 'icon'], ['act', 'act'], ['ref', 'ref'],
     ['who', 'who'], ['whoKey', 'whoKey'], ['whoVars', 'whoVars'], ['url', 'url'], ['title', 'title'], ['where', 'where'],
   ],
-  compact: [['summary', 'summary'], ['labelKey', 'labelKey'], ['icon', 'icon'], ['sizeKey', 'sizeKey'], ['sizeVars', 'sizeVars']],
+  compact: [
+    ['summary', 'summary'], ['labelKey', 'labelKey'], ['icon', 'icon'], ['sizeKey', 'sizeKey'], ['sizeVars', 'sizeVars'],
+    ['trigger', 'trigger'], ['before', 'before'], ['after', 'after'],
+  ],
   command: [['command', 'command'], ['output', 'output'], ['exitCode', 'exitCode'], ['approvedBy', 'person']],
   ask: [['question', 'title'], ['closed', 'closedReason']],
   done: [['summary', 'title'], ['closed', 'closedReason']],

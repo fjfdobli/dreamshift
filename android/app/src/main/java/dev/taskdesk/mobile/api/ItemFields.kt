@@ -11,6 +11,7 @@ import dev.taskdesk.mobile.gen.NoticeItem
 import dev.taskdesk.mobile.gen.Part
 import dev.taskdesk.mobile.gen.RequestItem
 import dev.taskdesk.mobile.gen.StepArg
+import dev.taskdesk.mobile.gen.Tone
 import dev.taskdesk.mobile.gen.UserMessageItem
 import dev.taskdesk.mobile.gen.base
 import dev.taskdesk.mobile.gen.stepOutput
@@ -30,6 +31,13 @@ object ItemFields {
 
     private fun some(s: String?): String? = s?.takeIf { it.isNotEmpty() }
     private fun notePart(p: Part): NotePart = NotePart(p.key, p.vars, p.subs?.mapValues { notePart(it.value) })
+    private fun toneName(t: Tone): String? = when (t) {
+        Tone.INFO -> "info"
+        Tone.RETRY -> "retry"
+        Tone.WARN -> "warn"
+        Tone.DANGER -> "danger"
+        Tone.UNKNOWN -> null
+    }
     private fun argRow(a: StepArg): ArgRow = ArgRow(a.k, a.v, a.d?.toInt(), a.label?.let { l -> RowLabel(l.key, l.vars, l.sub?.let { LabelPart(it.key, it.vars) }) })
 
     /**
@@ -41,8 +49,10 @@ object ItemFields {
         val item = e.item ?: return e
         return when {
             e.kind == "user" && item is UserMessageItem -> e.copy(text = e.text ?: some(item.text))
+            // An agent text's `phase` and a compaction's `before`/`after`/`trigger` stay in the item (this app reads
+            // the compaction's sizes from `sizeKey`/`sizeVars`).
             e.kind == "assistant" && item is AssistantMessageItem -> e.copy(text = e.text ?: some(item.text))
-            e.kind == "status" && item is NoticeItem -> e.copy(text = e.text ?: some(item.text))
+            e.kind == "status" && item is NoticeItem -> e.copy(text = e.text ?: some(item.text), icon = e.icon ?: some(item.icon), tone = e.tone ?: toneName(item.tone))
             e.kind == "orchestrator" && item is NoticeItem -> e.copy(text = e.text ?: some(item.text), reason = e.reason ?: some(item.detail))
             e.kind == "error" && item is ErrorItem -> e.copy(text = e.text ?: some(item.text))
             e.kind == "activity" && item is ActivityItem -> e.copy(
